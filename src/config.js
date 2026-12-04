@@ -1,6 +1,8 @@
 const path = require("node:path");
 const dotenv = require("dotenv");
 
+require("./font-bootstrap")();
+
 dotenv.config({ path: path.join(__dirname, "..", ".env") });
 
 function required(name) {
