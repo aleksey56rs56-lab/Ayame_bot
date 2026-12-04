@@ -18,6 +18,10 @@ const {
 } = require("discord.js");
 
 const config = require("./config");
+const setupFonts = require("./font-bootstrap");
+
+setupFonts();
+
 const { botLog, attachConsoleLogger } = require("./logger");
 const { generateBirthdayImage } = require("./birthday-image");
 const { generateBirthdaysListImage } = require("./event-image");
@@ -32,6 +36,18 @@ const {
 
 attachConsoleLogger();
 botLog("INFO", "Birthday bot starting.");
+
+process.on("unhandledRejection", (reason) => {
+  const text = reason?.stack || reason?.message || String(reason);
+  botLog("ERROR", `Unhandled rejection: ${text}`);
+  console.error("Unhandled rejection:", text);
+});
+
+process.on("uncaughtException", (error) => {
+  const text = error?.stack || error?.message || String(error);
+  botLog("ERROR", `Uncaught exception: ${text}`);
+  console.error("Uncaught exception:", text);
+});
 
 const ids = {
   birthdaysPrevPrefix: "birthdays_prev:",
@@ -195,19 +211,24 @@ async function sendBirthdayGreeting(channel, birthday) {
     .replaceAll("{name}", birthday.displayName || `<@${birthday.userId}>`)
     .replaceAll("{date}", birthday.date ? birthdayDateText(birthday.date) : "");
 
-  const image = await generateBirthdayImage({ displayName: birthday.displayName || content });
+  let image = null;
+  try {
+    image = await generateBirthdayImage({ displayName: birthday.displayName || content });
+  } catch (error) {
+    botLog("ERROR", `Картинка поздравления: ${error.message}`);
+  }
 
   const embed = new EmbedBuilder()
     .setColor(0xf59e0b)
     .setTitle("С днём рождения!")
     .setDescription(content)
-    .setImage("attachment://birthday.png")
+    .setImage(image ? "attachment://birthday.png" : null)
     .setTimestamp();
 
   await channel.send({
     content: `<@${birthday.userId}>`,
     embeds: [embed],
-    files: [new AttachmentBuilder(image, { name: "birthday.png" })],
+    ...(image ? { files: [new AttachmentBuilder(image, { name: "birthday.png" })] } : {}),
     allowedMentions: { users: [birthday.userId] },
   });
 }
