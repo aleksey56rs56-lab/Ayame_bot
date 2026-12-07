@@ -1,0 +1,16 @@
+{
+  "name": "ayme-birthday-bot",
+  "version": "1.0.0",
+  "description": "Birthday bot for Ayme family",
+  "main": "src/index.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node src/index.js",
+    "register": "node src/register-commands.js"
+  },
+  "dependencies": {
+    "discord.js": "^14.26.4",
+    "dotenv": "^17.4.2",
+    "sharp": "^0.35.3"
+  }
+}
